@@ -29,7 +29,7 @@ export const reviews: Review[] = [
     name: "Sophie M.",
     initials: "SM",
     rating: 5,
-    text: "Fast shipping, gorgeous wrapping and the product is stunning. Crafty APA has a customer for life. The linen gift box was perfect for my mum.",
+    text: "Fast shipping, gorgeous wrapping and the product is stunning. neuvante APA has a customer for life. The linen gift box was perfect for my mum.",
     product: "Linen Gift Box — Spring",
   },
 ];

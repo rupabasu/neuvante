@@ -6,7 +6,7 @@ export class AppService {
   getHello() {
     return {
       success: true,
-      message: 'Welcome to Crafty-APA API',
+      message: 'Welcome to Neuvante API',
       api_documentation: 'http://localhost:8000/docs',
       version: '1.0.0',
       environment: process.env.NODE_ENV || 'development',

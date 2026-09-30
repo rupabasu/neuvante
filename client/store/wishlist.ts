@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
-import { getWishlistAction, addToWishlistAction, removeFromWishlistAction } from "@/actions/wishlist";
+import {
+  getWishlistAction,
+  addToWishlistAction,
+  removeFromWishlistAction,
+} from "@/actions/wishlist";
 import { getCurrentUser } from "@/actions/auth";
 
 export type WishlistState = {
@@ -26,7 +30,7 @@ export async function initializeWishlist() {
     }
   } else {
     // Fallback to local storage if logged out
-    const saved = localStorage.getItem("crafty-apa");
+    const saved = localStorage.getItem("neuvante-apa");
     if (saved) {
       try {
         state.ids = JSON.parse(saved);
@@ -60,7 +64,7 @@ export const wishlistStore = {
     notify();
 
     // Persist to local storage
-    localStorage.setItem("crafty-apa", JSON.stringify(newIds));
+    localStorage.setItem("neuvante-apa", JSON.stringify(newIds));
 
     // Try to sync to the backend database if logged in
     const userResponse = await getCurrentUser();

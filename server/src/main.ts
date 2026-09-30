@@ -50,8 +50,8 @@ export async function bootstrap() {
 
   app.enableCors({
     origin: [
-      'https://craftyapa.com',
-      'https://www.craftyapa.com',
+      'https://neuvanteapa.com',
+      'https://www.neuvanteapa.com',
       'https://neuvante.vercel.app',
       'https://perfume-kappa-puce.vercel.app',
       'https://perfume-neyamats-projects.vercel.app',
@@ -87,8 +87,8 @@ export async function bootstrap() {
   // Swagger Documentation - Only show in non-production environments
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
-      .setTitle('Crafty-APA API')
-      .setDescription('Professional backend for Crafty-APA application')
+      .setTitle('NeuvanteAPI')
+      .setDescription('Professional backend for Neuvanteapplication')
       .setVersion('1.0')
       .addBearerAuth()
       .build();
@@ -98,7 +98,7 @@ export async function bootstrap() {
       swaggerOptions: {
         persistAuthorization: true,
       },
-      customSiteTitle: 'Crafty-APA API Documentation',
+      customSiteTitle: 'NeuvanteAPI Documentation',
     });
   }
 
@@ -114,7 +114,9 @@ if (!process.env.VERCEL) {
   bootstrap().then(() => {
     server.listen(port, () => {
       logger.log(`🚀 Server is running on: http://localhost:${port}`);
-      logger.log(`📜 Documentation available at: http://localhost:${port}/docs`);
+      logger.log(
+        `📜 Documentation available at: http://localhost:${port}/docs`,
+      );
     });
   });
 }

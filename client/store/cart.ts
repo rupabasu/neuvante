@@ -26,7 +26,7 @@ const notify = () => {
 
 // Check for client-side to load localStorage
 if (typeof window !== "undefined") {
-  const saved = localStorage.getItem("crafty-apa-cart");
+  const saved = localStorage.getItem("neuvante-apa-cart");
   if (saved) {
     try {
       state.items = JSON.parse(saved);
@@ -63,13 +63,13 @@ export const cartStore = {
       newItems = [...state.items, { id, qty, ...metadata }];
     }
     state = { ...state, items: newItems };
-    localStorage.setItem("crafty-apa-cart", JSON.stringify(newItems));
+    localStorage.setItem("neuvante-apa-cart", JSON.stringify(newItems));
     notify();
   },
   removeItem: (id: string | number) => {
     const newItems = state.items.filter((item) => item.id !== id);
     state = { ...state, items: newItems };
-    localStorage.setItem("crafty-apa-cart", JSON.stringify(newItems));
+    localStorage.setItem("neuvante-apa-cart", JSON.stringify(newItems));
     notify();
   },
   setQty: (id: string | number, qty: number) => {
@@ -81,12 +81,12 @@ export const cartStore = {
       item.id === id ? { ...item, qty } : item,
     );
     state = { ...state, items: newItems };
-    localStorage.setItem("crafty-apa-cart", JSON.stringify(newItems));
+    localStorage.setItem("neuvante-apa-cart", JSON.stringify(newItems));
     notify();
   },
   clearCart: () => {
     state = { ...state, items: [] };
-    localStorage.removeItem("crafty-apa-cart");
+    localStorage.removeItem("neuvante-apa-cart");
     notify();
   },
 };
