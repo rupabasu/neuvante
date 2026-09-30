@@ -1,0 +1,398 @@
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../components";
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-cream: var(--cream);
+  --color-beige: var(--beige);
+  --color-peach: var(--peach);
+  --color-rose: var(--rose);
+  --color-clay: var(--clay);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-navy: var(--navy);
+  --color-navy-light: var(--navy-light);
+  --color-navy-dark: var(--navy-dark);
+  --color-cream-dark: var(--cream-dark);
+
+  --font-serif: var(--font-playfair), "Playfair Display", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 4px 20px -4px rgba(0, 0, 0, 0.05);
+  --shadow-elegant: 0 24px 60px -20px rgba(0, 0, 0, 0.1);
+  --shadow-card: var(--shadow-card);
+  --shadow-hover: var(--shadow-hover);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 40s linear infinite;
+
+  @keyframes marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes marquee-reverse {
+    0% {
+      transform: translateX(-50%);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+}
+
+:root {
+  --radius: 4px;
+
+  /* Neuvante Royal Midnight Violet Palette */
+  --cream: #ffffff;
+  --cream-dark: #faf7fd;
+  --beige: #f5f0fb;
+  --peach: #f5f0fb;
+  --rose: #f5f0fb;
+  --clay: #25144a;
+  --gold: #7c3aed;
+  --gold-light: #f5f0fb;
+  --navy: #25144a;
+  --navy-light: #381a6b;
+  --navy-dark: #160b2e;
+
+  --background: #ffffff;
+  --foreground: #150629;
+
+  --card: #ffffff;
+  --card-foreground: #150629;
+  --popover: #ffffff;
+  --popover-foreground: #150629;
+
+  --primary: #25144a;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f5f0fb;
+  --secondary-foreground: #25144a;
+
+  /* Skeletons & tabs use --muted: crisp light lavender-gray */
+  --muted: #f4f2f7;
+  --muted-foreground: #70677c;
+
+  /* Button hovers use --accent: clean lavender tint */
+  --accent: #f0e8fa;
+  --accent-foreground: #25144a;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #e6dfef;
+  --input: #e6dfef;
+  --ring: #7c3aed;
+}
+
+.dark {
+  --background: #0d0417;
+  --foreground: #fafafa;
+  --card: #180a29;
+  --card-foreground: #fafafa;
+  --popover: #180a29;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #1f0a38;
+  --secondary: #291044;
+  --secondary-foreground: #fafafa;
+  --muted: #291044;
+  --muted-foreground: #a69bb8;
+  --accent: #291044;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #291044;
+  --input: #291044;
+  --ring: #8b5cf6;
+}
+
+.store-theme {
+  --background: #ffffff;
+  --foreground: #150629;
+
+  --card: #ffffff;
+  --card-foreground: #150629;
+  --popover: #ffffff;
+  --popover-foreground: #150629;
+
+  --primary: #25144a;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f5f0fb;
+  --secondary-foreground: #25144a;
+
+  --muted: #f4f2f7;
+  --muted-foreground: #70677c;
+
+  --accent: #f0e8fa;
+  --accent-foreground: #25144a;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #e6dfef;
+  --input: #e6dfef;
+  --ring: #7c3aed;
+
+  /* Custom tokens mapped strictly to royal midnight violet */
+  --cream: #ffffff;
+  --cream-dark: #faf7fd;
+  --gold: #7c3aed;
+  --gold-light: #f5f0fb;
+  --navy: #25144a;
+  --navy-light: #381a6b;
+  --navy-dark: #160b2e;
+
+  --clay: #25144a;
+  --peach: #f5f0fb;
+  --rose: #f5f0fb;
+  --beige: #f5f0fb;
+
+  --shadow-soft: 0 2px 10px -2px rgba(31, 10, 56, 0.05);
+  --shadow-elevated: 0 10px 25px -5px rgba(31, 10, 56, 0.08);
+  --shadow-card: 0 1px 3px rgba(31, 10, 56, 0.05);
+  --shadow-hover: 0 10px 20px -5px rgba(31, 10, 56, 0.08);
+
+  --font-sans: var(--font-roboto), sans-serif;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-display: var(--font-roboto), sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+}
+
+@utility glass {
+  background-color: oklch(1 0 0 / 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid oklch(1 0 0 / 0.4);
+}
+
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+@utility shadow-elegant {
+  box-shadow: var(--shadow-elegant);
+}
+
+.html-description p {
+  margin-bottom: 0.75rem;
+}
+.html-description p:last-child {
+  margin-bottom: 0;
+}
+.html-description ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.html-description ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.html-description li {
+  margin-bottom: 0.25rem;
+}
+.html-description strong,
+.html-description b {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.html-description em,
+.html-description i {
+  font-style: italic;
+}
+.html-description h1,
+.html-description h2,
+.html-description h3,
+.html-description h4 {
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+}
+
+/* Disable number input spin buttons across the application */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Add Product to Order Bird-Like Flight & Slide Animations */
+@keyframes birdFlight {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.12));
+  }
+  25% {
+    transform: translate3d(
+        calc(var(--fly-dx, 400px) * 0.22),
+        calc(var(--fly-dy, 0px) * 0.1 - 42px),
+        0
+      )
+      scale(1.02) rotate(-3deg);
+    opacity: 1;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.18));
+  }
+  55% {
+    transform: translate3d(
+        calc(var(--fly-dx, 400px) * 0.6),
+        calc(var(--fly-dy, 0px) * 0.45 - 50px),
+        0
+      )
+      scale(0.92) rotate(1deg);
+    opacity: 0.95;
+    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.2));
+  }
+  82% {
+    transform: translate3d(
+        calc(var(--fly-dx, 400px) * 0.88),
+        calc(var(--fly-dy, 0px) * 0.88 - 12px),
+        0
+      )
+      scale(0.78) rotate(2.5deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(var(--fly-dx, 400px), var(--fly-dy, 0px), 0)
+      scale(0.55) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes highlightFade {
+  0% {
+    background-color: #ecfdf5;
+    border-color: #6ee7b7;
+  }
+  70% {
+    background-color: #ecfdf5;
+    border-color: #6ee7b7;
+  }
+  100% {
+    background-color: #ffffff;
+    border-color: #e5e7eb;
+  }
+}
+
+.animate-bird-flight {
+  animation: birdFlight 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-fly-to-right {
+  animation: birdFlight 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.luxury-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #d6d3d1 transparent;
+}
+
+.luxury-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.luxury-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.luxury-scrollbar::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  border-radius: 4px;
+}
+
+.luxury-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
+/* Financial Analysis KPI Grid: 6 columns from 1280px to 1499px, all 9 cards together at 1500px+ */
+@media (min-width: 1280px) {
+  .financial-kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1500px) {
+  .financial-kpi-grid {
+    grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+  }
+}

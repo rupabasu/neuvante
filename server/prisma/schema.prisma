@@ -1,0 +1,657 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// USERS AND AUTHENTICATION
+model User {
+  id          String    @id @default(uuid())
+  name        String
+  email       String    @unique
+  phone       String?
+  password    String // Should be hashed (bcrypt/argon2)
+  image_url   String?
+  role        UserRole  @default(CUSTOMER)
+  is_active   Boolean   @default(true)
+  is_verified Boolean   @default(false)
+  last_login  DateTime?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  // Relations
+  refresh_tokens RefreshToken[]
+  orders         Order[]
+  reviews        Review[]
+  wishlists      Wishlist[]
+  cartItems      CartItem[]
+
+  @@index([email])
+  @@index([is_active])
+  @@index([created_at])
+  @@map("users")
+}
+
+// Refresh Token for JWT Authentication
+model RefreshToken {
+  id          String    @id @default(uuid())
+  user_id     String
+  token       String    @unique
+  expires_at  DateTime
+  created_at  DateTime  @default(now())
+  revoked_at  DateTime?
+  replaced_by String?
+  ip_address  String?
+  user_agent  String?
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([token])
+  @@index([expires_at])
+  @@map("refresh_tokens")
+}
+
+// --- PRODUCTS MODULE ---
+
+model Product {
+  id               String           @id @default(uuid())
+  name             String
+  slug             String
+  categoryId       String           @map("category_id")
+  subCategoryId    String?          @map("subcategory_id")
+  brandId          String?          @map("brand_id")
+  description      String           @db.Text
+  shortDescription String?          @map("short_description") @db.Text
+  discountRate     Decimal?         @default(0.00) @map("discount_rate") @db.Decimal(5, 2)
+  regularPrice     Decimal          @map("regular_price") @db.Decimal(10, 2)
+  sellingPrice     Decimal          @map("selling_price") @db.Decimal(10, 2)
+  buyingPrice      Decimal?         @default(0.00) @map("buying_price") @db.Decimal(10, 2)
+  profitMargin     Decimal?         @default(0.00) @map("profit_margin") @db.Decimal(5, 2)
+  status           ProductStatus    @default(ACTIVE)
+  unit             UnitMeasurement? @default(PCS)
+  stock            Int              @default(0)
+  fullBottleMl     Int              @default(0) @map("full_bottle_ml")
+  remainingMl      Decimal?         @default(0.00) @map("remaining_ml") @db.Decimal(10, 2)
+  totalMlPurchased Decimal?         @default(0.00) @map("total_ml_purchased") @db.Decimal(10, 2)
+  totalMlSold      Decimal?         @default(0.00) @map("total_ml_sold") @db.Decimal(10, 2)
+  activeLotItemId  String?          @map("active_lot_item_id")
+  images           String[]
+  badge            ProductBadge?    @default(NONE)
+  isFeatured       Boolean          @default(false) @map("is_featured")
+  metaTitle        String?          @map("meta_title")
+  metaDescription  String?          @map("meta_description") @db.Text
+  tags             String[]         @default([])
+  seasons          String[]         @default([])
+  occasions        String[]         @default([])
+  scentProfile     String[]         @default([]) @map("scent_profile")
+  concentration    String?
+  gender           String?
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  // Relations
+  brand       Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  category    Category         @relation("CategoryToProducts", fields: [categoryId], references: [id])
+  subcategory Category?        @relation("SubCategoryToProducts", fields: [subCategoryId], references: [id])
+  orderItems  OrderItem[]
+  wishlists   Wishlist[]
+  reviews     Review[]
+  cartItems   CartItem[]
+  variants    ProductVariant[]
+  lotItems    ProductLotItem[]
+
+  @@index([categoryId])
+  @@index([subCategoryId])
+  @@index([brandId])
+  @@index([status])
+  @@index([isFeatured])
+  @@map("products")
+}
+
+model Brand {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  slug      String    @unique
+  logoUrl   String?   @map("logo_url")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  products  Product[]
+
+  @@map("brands")
+}
+
+model Category {
+  id           String         @id @default(uuid())
+  name         String
+  slug         String         @unique
+  imageUrl     String?        @map("image_url")
+  parentId     String?        @map("parent_id")
+  status       CategoryStatus @default(DRAFT)
+  displayOrder Int            @default(0) @map("display_order")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  // Relations
+  parent           Category?  @relation("CategorySelfRelation", fields: [parentId], references: [id], onDelete: Cascade)
+  subcategories    Category[] @relation("CategorySelfRelation")
+  products         Product[]  @relation("CategoryToProducts")
+  subClassProducts Product[]  @relation("SubCategoryToProducts")
+
+  @@index([parentId])
+  @@index([status])
+  @@map("categories")
+}
+
+// --- ORDER & FULFILLMENT MODULE ---
+
+model Order {
+  id              String        @id @default(uuid())
+  userId          String?       @map("user_id")
+  customerName    String        @map("customer_name")
+  customerPhone   String?       @map("customer_phone")
+  customerEmail   String?       @map("customer_email")
+  shippingAddress String?       @map("shipping_address") @db.Text
+  status          OrderStatus   @default(PENDING)
+  paymentType     PaymentStatus @default(COD) @map("payment_type")
+  paymentMethod   PaymentMethod @default(CASH) @map("payment_method")
+  source          OrderSource   @default(WEBSITE)
+  notes           String?       @db.Text
+  mfsTxid         String?       @map("mfs_txid")
+  bkashNumber     String?       @map("bkash_number")
+  trxId           String?       @map("trx_id")
+  subtotal        Decimal       @db.Decimal(10, 2)
+  discountApplied Decimal       @default(0.00) @map("discount_applied") @db.Decimal(10, 2)
+  couponCode      String?       @map("coupon_code")
+  deliveryCharge  Decimal       @map("delivery_charge") @db.Decimal(10, 2)
+  amountPayable   Decimal       @map("amount_payable") @db.Decimal(10, 2)
+  amountPaid      Decimal       @default(0.00) @map("amount_paid") @db.Decimal(10, 2)
+  dueAmount       Decimal       @map("due_amount") @db.Decimal(10, 2)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orderItems OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id              String  @id @default(uuid())
+  orderId         String  @map("order_id")
+  productId       String? @map("product_id")
+  productName     String  @map("product_name")  
+  categoryName    String  @map("category_name")
+  subCategoryName String? @map("subcategory_name")
+  variantId       String? @map("variant_id")
+  variantLabel    String? @map("variant_label")
+  quantity        Int     @default(1)
+  price           Decimal  @db.Decimal(10, 2)
+  buyingPrice     Decimal? @default(0.00) @map("buying_price") @db.Decimal(10, 2)
+  mlDeducted      Decimal? @default(0.00) @map("ml_deducted") @db.Decimal(10, 2)
+
+  // Relations
+  order         Order                   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product?                @relation(fields: [productId], references: [id], onDelete: SetNull)
+  lotDeductions OrderItemLotDeduction[]
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+// --- MARKETING & PROMO MODULE ---
+
+model Coupon {
+  id                String     @id @default(uuid())
+  code              String     @unique
+  discountType      CouponType @default(PERCENTAGE) @map("discount_type")
+  discountValue     Decimal    @map("discount_value") @db.Decimal(10, 2)
+  minOrderAmount    Decimal    @default(0.00) @map("min_order_amount") @db.Decimal(10, 2)
+  maxDiscountAmount Decimal?   @map("max_discount_amount") @db.Decimal(10, 2)
+  startsAt          DateTime   @map("starts_at")
+  expiresAt         DateTime   @map("expires_at")
+  usageLimitTotal   Int?       @map("usage_limit_total")
+  usedCount         Int        @default(0) @map("used_count")
+  isActive          Boolean    @default(true) @map("is_active")
+  createdAt         DateTime   @default(now()) @map("created_at")
+
+  @@index([code])
+  @@index([isActive])
+  @@map("coupons")
+}
+
+model Review {
+  id            String       @id @default(uuid())
+  productId     String       @map("product_id")
+  userId        String?      @map("user_id")
+  reviewerName  String       @map("reviewer_name")
+  reviewerEmail String?      @map("reviewer_email")
+  rating        Int
+  comment       String?      @db.Text
+  status        ReviewStatus @default(PENDING)
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  // Relations
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@index([status])
+  @@map("reviews")
+}
+
+model Wishlist {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("wishlists")
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  variantId String?  @map("variant_id")
+  variantLabel String? @map("variant_label")
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, productId, variantId])
+  @@index([userId])
+  @@map("cart_items")
+}
+
+// --- ENUMS CONFIGURATION ---
+
+enum UserRole {
+  CUSTOMER
+  STAFF
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ProductStatus {
+  ACTIVE
+  POPULAR
+  DRAFT
+  STOCK_OUT
+}
+
+enum UnitMeasurement {
+  KG    @map("kilogram (kg)")
+  G     @map("gram (g)")
+  DOZEN
+  PCS
+}
+
+enum ProductBadge {
+  BEST_SELLING @map("Best Selling")
+  NEW_ARRIVAL  @map("New arrival")
+  NONE
+}
+
+enum CategoryStatus {
+  ACTIVE
+  POPULAR
+  DRAFT
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  ON_THE_WAY @map("On The Way")
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderSource {
+  WEBSITE
+  FACEBOOK
+  INSTAGRAM
+  WHATSAPP
+  MANUAL
+}
+
+enum PaymentStatus {
+  PAID         @map("Paid")
+  PARTIAL_PAID @map("Partial paid")
+  COD
+  UNPAID       @map("Unpaid")
+}
+
+enum PaymentMethod {
+  MFS
+  BKASH
+  NAGAD
+  ROCKET
+  CASH
+}
+
+enum CouponType {
+  PERCENTAGE
+  FLAT
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Message {
+  id        Int         @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String
+  message   String
+  type      MessageType
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  @@map("messages")
+}
+
+enum MessageType {
+  CONTACT
+  FEEDBACK
+  SUPPORT
+}
+
+model Faq {
+  id           String   @id @default(uuid())
+  question     String
+  answer       String   @db.Text
+  displayOrder Int      @default(0) @map("display_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("faqs")
+}
+
+// --- PERFUME ATTRIBUTES & VARIANTS ---
+
+model ProductVariant {
+  id           String      @id @default(uuid())
+  productId    String      @map("product_id")
+  ml           Int
+  type         VariantType @default(FULL)
+  regularPrice Decimal     @map("regular_price") @db.Decimal(10, 2)
+  sellingPrice Decimal     @map("selling_price") @db.Decimal(10, 2)
+  buyingPrice  Decimal?    @default(0.00) @map("buying_price") @db.Decimal(10, 2)
+  bottlePrice  Decimal?    @default(0.00) @map("bottle_price") @db.Decimal(10, 2)
+  profitMargin Decimal?    @default(0.00) @map("profit_margin") @db.Decimal(5, 2)
+  stock        Int         @default(0)
+  
+  product   Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+enum VariantType {
+  FULL
+  DECANT
+}
+
+model Season {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  displayOrder Int      @default(0) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  
+  @@map("seasons")
+}
+
+model Occasion {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  displayOrder Int      @default(0) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  
+  @@map("occasions")
+}
+
+model ScentProfile {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  displayOrder Int      @default(0) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  
+  @@map("scent_profiles")
+}
+
+model DecantConfig {
+  id           String   @id @default(uuid())
+  ml           Int      @unique
+  bottlePrice  Decimal  @map("bottle_price") @db.Decimal(10, 2)
+  profitMargin Decimal  @map("profit_margin") @db.Decimal(5, 2)
+  isActive     Boolean  @default(true) @map("is_active")
+  displayOrder Int      @default(0) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("decant_configs")
+}
+
+// --- EXPENSES MODULE ---
+
+enum ExpenseType {
+  PRODUCT
+  BOTTLE
+  STICKER
+  BOX
+  SHIPPING
+  MARKETING
+  RENT
+  OTHER
+}
+
+model Expense {
+  id            String        @id @default(uuid())
+  type          ExpenseType
+  category      String?
+  costType      String?       @default("Variable") @map("cost_type")
+  paidBy        String?       @map("paid_by")
+  date          DateTime      @default(now())
+  logisticsCost Decimal       @default(0.00) @map("logistics_cost") @db.Decimal(10, 2)
+  totalAmount   Decimal       @default(0.00) @map("total_amount") @db.Decimal(10, 2)
+  note          String?       @db.Text
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  items         ExpenseItem[]
+  lotItems      ProductLotItem[]
+
+  @@index([type])
+  @@index([costType])
+  @@index([category])
+  @@index([date])
+  @@map("expenses")
+}
+
+model ExpenseItem {
+  id          String    @id @default(uuid())
+  expenseId   String    @map("expense_id")
+  name        String?               // Perfume/product name (for PRODUCT type)
+  size        String?               // e.g. "3ml", "5ml" (for BOTTLE/STICKER/BOX)
+  unitPrice   Decimal   @map("unit_price") @db.Decimal(10, 2)
+  quantity    Int       @default(1)
+  source      String?               // Supplier / vendor name
+  totalPrice  Decimal   @map("total_price") @db.Decimal(10, 2)
+
+  expense     Expense   @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+  @@index([expenseId])
+  @@map("expense_items")
+}
+
+// --- LOTS & BATCH INVENTORY MODULE ---
+
+enum LotStatus {
+  PENDING
+  ACTIVE
+  QUEUED
+  CONSUMED
+  MERGED
+}
+
+model ProductLotItem {
+  id                String                 @id @default(uuid())
+  lotNumber         String                 @unique @map("lot_number")
+  title             String
+  purchaseDate      DateTime               @default(now()) @map("purchase_date")
+  supplier          String?
+  note              String?                @db.Text
+  confirmedAt       DateTime?              @map("confirmed_at")
+  confirmedBy       String?                @map("confirmed_by")
+  expenseId         String?                @map("expense_id")
+  productId         String                 @map("product_id")
+  bottleSizeMl      Int                    @map("bottle_size_ml")
+  initialQuantity   Int                    @map("initial_quantity")
+  remainingQuantity Int                    @default(0) @map("remaining_quantity")
+  initialTotalMl    Decimal                @map("initial_total_ml") @db.Decimal(10, 2)
+  remainingMl       Decimal                @map("remaining_ml") @db.Decimal(10, 2)
+  unitBuyingPrice   Decimal                @map("unit_buying_price") @db.Decimal(10, 2)
+  totalCost         Decimal                @map("total_cost") @db.Decimal(10, 2)
+  costPerMl         Decimal                @map("cost_per_ml") @db.Decimal(10, 4)
+  status            LotStatus              @default(PENDING)
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+
+  product           Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  expense           Expense?               @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+  orderItemDeductions OrderItemLotDeduction[]
+
+  @@index([productId])
+  @@index([expenseId])
+  @@index([status])
+  @@index([purchaseDate])
+  @@map("product_lot_items")
+}
+
+model OrderItemLotDeduction {
+  id          String         @id @default(uuid())
+  orderItemId String         @map("order_item_id")
+  lotItemId   String         @map("lot_item_id")
+  mlDeducted  Decimal        @map("ml_deducted") @db.Decimal(10, 2)
+  costPerMl   Decimal        @map("cost_per_ml") @db.Decimal(10, 4)
+  totalCost   Decimal        @map("total_cost") @db.Decimal(10, 2)
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  orderItem   OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  lotItem     ProductLotItem @relation(fields: [lotItemId], references: [id], onDelete: Cascade)
+
+  @@index([orderItemId])
+  @@index([lotItemId])
+  @@map("order_item_lot_deductions")
+}
+
+// --- FINANCE & CAPITAL MODULE ---
+
+enum LoanStatus {
+  ACTIVE
+  PARTIALLY_PAID
+  SETTLED
+}
+
+enum PaymentSource {
+  CASH
+  BANK_TRANSFER
+  BKASH
+  NAGAD
+  STEADFAST_PAYOUT
+  OTHER
+}
+
+model Partner {
+  id                    String                @id @default(uuid())
+  name                  String                @unique
+  profitSharePercentage Decimal?              @map("profit_share_percentage") @db.Decimal(5, 2)
+  notes                 String?               @db.Text
+  createdAt             DateTime              @default(now()) @map("created_at")
+  updatedAt             DateTime              @updatedAt @map("updated_at")
+
+  contributions         PartnerContribution[]
+
+  @@map("partners")
+}
+
+model PartnerContribution {
+  id          String   @id @default(uuid())
+  partnerId   String?  @map("partner_id")
+  partnerName String   @map("partner_name")
+  amount      Decimal  @db.Decimal(10, 2)
+  date        DateTime @default(now())
+  note        String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  partner     Partner? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+
+  @@index([partnerName])
+  @@index([partnerId])
+  @@index([date])
+  @@map("partner_contributions")
+}
+
+model Loan {
+  id         String          @id @default(uuid())
+  lenderName String          @map("lender_name")
+  principal  Decimal         @db.Decimal(10, 2)
+  date       DateTime        @default(now())
+  status     LoanStatus      @default(ACTIVE)
+  note       String?         @db.Text
+  createdAt  DateTime        @default(now()) @map("created_at")
+  updatedAt  DateTime        @updatedAt @map("updated_at")
+
+  repayments LoanRepayment[]
+
+  @@index([lenderName])
+  @@index([status])
+  @@index([date])
+  @@map("loans")
+}
+
+model LoanRepayment {
+  id            String        @id @default(uuid())
+  loanId        String        @map("loan_id")
+  amount        Decimal       @db.Decimal(10, 2)
+  date          DateTime      @default(now())
+  paymentSource PaymentSource @default(CASH) @map("payment_source")
+  note          String?       @db.Text
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  loan          Loan          @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  @@index([loanId])
+  @@index([date])
+  @@map("loan_repayments")
+}
